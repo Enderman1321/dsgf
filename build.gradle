@@ -1,0 +1,45 @@
+plugins {
+    id 'fabric-loom' version '1.9.2'
+}
+version = '0.4.0'
+group = 'pl.visualsy'
+base { archivesName = 'visualsy-plus-ext' }
+
+repositories { }
+
+dependencies {
+    minecraft "com.mojang:minecraft:1.21.4"
+    mappings "net.fabricmc:yarn:1.21.4+build.8:v2"
+    modImplementation "net.fabricmc:fabric-loader:0.16.10"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.119.4+1.21.4"
+    // oryginalny Visualsy+ jako biblioteka (nie trzeba mieć jego źródeł)
+    modCompileOnly files("libs/visualsy-plus-0_3_0.jar")
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+java { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
+
+// ===== JEDEN scalony jar: oryginalny Visualsy+ 0.3.0 + dodatek =====
+tasks.register('mergedJar', Jar) {
+    dependsOn tasks.named('remapJar')
+    archiveBaseName = 'visualsy-plus'
+    archiveVersion = '0.4.0'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE   // pierwszy wygrywa: najpierw dodatek, potem oryginał
+
+    from(zipTree(tasks.named('remapJar').get().archiveFile)) {
+        exclude 'fabric.mod.json', 'META-INF/MANIFEST.MF'
+    }
+    from(zipTree('libs/visualsy-plus-0_3_0.jar')) {
+        exclude 'fabric.mod.json', 'META-INF/MANIFEST.MF'
+    }
+    from('merged') { include 'fabric.mod.json' }
+
+    manifest {
+        attributes(
+            'Fabric-Mapping-Namespace': 'intermediary',
+            'Fabric-Jar-Type': 'classes',
+            'Fabric-Minecraft-Version': '1.21.4'
+        )
+    }
+}
+tasks.named('build') { dependsOn tasks.named('mergedJar') }

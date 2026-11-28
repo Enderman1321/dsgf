@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "visualsy_plus_ext",
+  "version": "0.4.0",
+  "name": "Visualsy+ Ext",
+  "description": "Szklane GUI, Spotify, Target HUD+, Player Glow, wybór kosmetyków.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": [ "pl.visualsy.plus.ext.Extras" ] },
+  "mixins": [ { "config": "visualsyplus-ext.mixins.json", "environment": "client" } ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*",
+    "visualsy_plus": "*"
+  }
+}
